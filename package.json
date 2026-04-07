@@ -1,0 +1,10 @@
+{
+  "name": "portfolio-system",
+  "version": "1.0.0",
+  "private": true,
+  "description": "The queryable brain of portfolio-forever — a multi-file Ruby DSL for stussysenik.com. Chat with the system architecture at brain.stussysenik.com",
+  "type": "module",
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.39.0"
+  }
+}
