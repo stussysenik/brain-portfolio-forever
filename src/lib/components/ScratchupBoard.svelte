@@ -47,7 +47,7 @@
   onmouseup={handleMouseUp}
 >
   <header class="board-header">
-    <div class="title">SCRATCHUP_BOARD // v1.0.0</div>
+    <div class="title">OPCODE // SCRATCHUP // v1.0.0</div>
     <div class="actions">
       <button class="action-btn" onclick={addNote}>+ NEW_IDEA</button>
     </div>

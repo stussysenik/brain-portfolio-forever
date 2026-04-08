@@ -119,7 +119,7 @@
   <!-- ── Center Pane: BUILDER ──────────────────────────────────────── -->
   <section class="pane builder">
     <header class="builder-header">
-      <div class="identity">SYSTEM_BUILDER // v1.0.4</div>
+      <div class="identity">GLYPH // OPCODE // v1.0.5</div>
       <div class="view-controls">
         <button class="mode-btn" class:active={viewMode === 'builder'} onclick={() => viewMode = 'builder'}>BUILDER</button>
         <button class="mode-btn" class:active={viewMode === 'scratchup'} onclick={() => viewMode = 'scratchup'}>SCRATCHUP</button>

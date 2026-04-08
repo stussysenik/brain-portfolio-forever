@@ -1,15 +1,20 @@
-# Portfolio System // Surgical Utility
+# GLYPH // OPCODE SURGICAL
 
 ## Mission Control
-Deployable architectural command center with Ruby DSL backend and Svelte 5 frontend.
+Surgical Command & Architectural Logistics Protocol for Engineering Leadership.
+Built with Svelte 5 + Ruby DSL.
 
 ### Production Access
 - **URL:** [https://brain.stussysenik.com](https://brain.stussysenik.com)
-- **Direct Link (Bypassing DNS):** [https://portfolio-system-no8jwdihg-senik.vercel.app](https://portfolio-system-no8jwdihg-senik.vercel.app)
+- **Direct Link:** [https://portfolio-system-29xs4l0mm-senik.vercel.app](https://portfolio-system-29xs4l0mm-senik.vercel.app)
 
 ### Credentials
-- **Default Password:** `surgical-utility-2026`
-- **Note:** To change the password, set the `APP_PASSWORD` environment variable in Vercel.
+- **ACCESS_TOKEN:** `surgical-utility-2026`
+
+### Mobile-First PWA
+- **Installable:** Add to home screen for full-screen surgical experience.
+- **Offline Support:** Service worker enabled for asset caching.
+- **Responsive:** Optimized for vertical mobile use and high-density desktop.
 
 ### Core Features
 - **3-Pane Grid:** Workspace, Sidebar, and Telemetry.
