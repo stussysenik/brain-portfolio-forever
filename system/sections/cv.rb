@@ -29,6 +29,27 @@ end
 class Cv < Section
   section_type :cv
 
+  # ── Admin UI Configuration ──────────────────────────────────────────────
+  # The CV admin uses high-density AdminChipGroups for entry_type and
+  # entry_status filtering, and AdminSliders for skill level tuning.
+
+  admin_ui do
+    editor :entry_editor do
+      controls do
+        type_toggle   component: :AdminChipGroup, options: [:work, :education, :award, :publication, :project]
+        status_toggle component: :AdminChipGroup, options: [:active, :archived, :featured]
+        reset         component: :ResetButton
+      end
+    end
+
+    editor :skill_tuner do
+      controls do
+        level_slider  component: :AdminSlider, range: 1..10, step: 1
+        reset         component: :ResetButton
+      end
+    end
+  end
+
   # ── Entry types (career ontology) ───────────────────────────────────────
 
   ENTRY_TYPES = [:work, :education, :award, :publication, :project].freeze

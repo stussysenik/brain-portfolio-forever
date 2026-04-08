@@ -37,6 +37,19 @@ system :portfolio_forever do
 
   modes  :one_page, :multi_page, :reader, :disabled
 
+  # ─── Builder Goals (Founder's Punch List) ──────────────────────────────────
+
+  goals do
+    goal "Aesthetic: McMaster-Carr / CW&T 'Surgical Utility' — high density, 0px radius, mono-fonts"
+    goal "Core Architecture: 3-pane responsive grid (Sidebar, Builder, Preview)"
+    goal "Paginated Feature Flags: Visual, Layout, and System groups"
+    goal "Standardized Primitives: AdminChipGroup, AdminToggle, AdminSlider rollout"
+    goal "Orientation Logic: Pro-level iframe dimension swapping"
+    goal "Change Tracking: Wire adminHistory table into all Convex mutations"
+    goal "Reset to Defaults: Integrate ResetButton with Convex DEFAULTS constant"
+    goal "Surgical Polish: Replace CvAdmin/AcademicAdmin organic HTML with primitives"
+  end
+
   # ─── Sections ──────────────────────────────────────────────────────────────
 
   sections do

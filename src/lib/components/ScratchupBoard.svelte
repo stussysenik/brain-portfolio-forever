@@ -1,0 +1,280 @@
+<script lang="ts">
+  import { fade, slide } from 'svelte/transition';
+  import { queryBrain, isThinking, brainResponse, activeResponses, clearResponse } from '$lib/stores/brain';
+
+  let notes = $state([
+    { id: 1, x: 50, y: 50, content: "/**\n * @startup_goal Scalable Portfolio System\n * @tech_stack SvelteKit + Ruby DSL + Convex\n * @status IN_PROGRESS\n */" },
+    { id: 2, x: 300, y: 150, content: "// TODO: Implement pixel-perfect renderer" }
+  ]);
+
+  let draggingNoteId = $state<number | null>(null);
+  let nlp = $state("");
+
+  function addNote() {
+    const id = Date.now();
+    notes = [...notes, { id, x: 100, y: 100, content: "/**\n * @idea New Concept\n */" }];
+  }
+
+  function handleMouseDown(e: MouseEvent, id: number) {
+    draggingNoteId = id;
+  }
+
+  function handleMouseMove(e: MouseEvent) {
+    if (draggingNoteId !== null) {
+      const index = notes.findIndex(n => n.id === draggingNoteId);
+      if (index !== -1) {
+        notes[index].x += e.movementX;
+        notes[index].y += e.movementY;
+      }
+    }
+  }
+
+  function handleMouseUp() {
+    draggingNoteId = null;
+  }
+
+  async function handleQuery(e: KeyboardEvent) {
+    if (e.key === 'Enter' && nlp.trim()) {
+      await queryBrain(nlp);
+      nlp = "";
+    }
+  }
+</script>
+
+<div 
+  class="scratchup-root" 
+  onmousemove={handleMouseMove} 
+  onmouseup={handleMouseUp}
+>
+  <header class="board-header">
+    <div class="title">SCRATCHUP_BOARD // v1.0.0</div>
+    <div class="actions">
+      <button class="action-btn" onclick={addNote}>+ NEW_IDEA</button>
+    </div>
+  </header>
+
+  <div class="canvas">
+    {#each notes as note (note.id)}
+      <div 
+        class="note-card" 
+        style="transform: translate({note.x}px, {note.y}px);"
+        onmousedown={(e) => handleMouseDown(e, note.id)}
+      >
+        <div class="note-header">
+          <span>IDEA_{note.id.toString().slice(-4)}</span>
+        </div>
+        <textarea bind:value={note.content} spellcheck="false"></textarea>
+      </div>
+    {/each}
+
+    {#if $isThinking}
+      <div class="brain-bubble thinking" transition:fade>
+        <div class="bubble-header">BRAIN_THINKING //</div>
+        <div class="bubble-content"><span class="cursor">_</span></div>
+      </div>
+    {/if}
+
+    {#each $activeResponses as res (res.id)}
+      <div class="brain-bubble" transition:slide>
+        <div class="bubble-header">
+          <span>BRAIN_FEEDBACK // {res.timestamp}</span>
+          <button class="close-btn" onclick={() => clearResponse(res.id)}>×</button>
+        </div>
+        <div class="bubble-content">{res.text}</div>
+      </div>
+    {/each}
+  </div>
+
+  <footer class="board-footer">
+    <div class="input-container">
+      <span class="prefix">AI_NLP></span>
+      <input 
+        type="text" 
+        bind:value={nlp} 
+        onkeydown={handleQuery} 
+        placeholder="DEVISE ARCHITECTURAL SOLUTION..." 
+      />
+    </div>
+  </footer>
+</div>
+
+<style>
+  .scratchup-root {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    background-color: #FFFFFF;
+    font-family: 'JetBrains Mono', monospace;
+    overflow: hidden;
+  }
+
+  .board-header {
+    padding: 12px;
+    border-bottom: 1px solid #DDDDDD;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #FFFFFF;
+  }
+
+  .title {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    color: #666666;
+  }
+
+  .action-btn {
+    padding: 6px 12px;
+    border: 1px solid #000000;
+    background: #FFFFFF;
+    font-family: inherit;
+    font-size: 10px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .action-btn:hover {
+    background: #F0F0F0;
+  }
+
+  .canvas {
+    flex: 1;
+    position: relative;
+    background-image: 
+      linear-gradient(#EEEEEE 1px, transparent 1px),
+      linear-gradient(90deg, #EEEEEE 1px, transparent 1px);
+    background-size: 20px 20px;
+    overflow: hidden;
+  }
+
+  .note-card {
+    position: absolute;
+    width: 240px;
+    background: #FFFFFF;
+    border: 1px solid #000000;
+    box-shadow: 4px 4px 0px rgba(0,0,0,0.05);
+    display: flex;
+    flex-direction: column;
+    cursor: move;
+  }
+
+  .note-header {
+    padding: 6px 10px;
+    background: #000000;
+    color: #FFFFFF;
+    font-size: 9px;
+    font-weight: 700;
+  }
+
+  textarea {
+    flex: 1;
+    padding: 10px;
+    border: none;
+    outline: none;
+    resize: none;
+    font-family: inherit;
+    font-size: 11px;
+    line-height: 1.5;
+    background: transparent;
+    min-height: 100px;
+  }
+
+  .brain-bubble {
+    position: absolute;
+    bottom: 20px;
+    right: 20px;
+    width: 320px;
+    background: #FFFFFF;
+    border: 1px solid #000000;
+    box-shadow: 8px 8px 0px rgba(0,0,0,0.1);
+    z-index: 100;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .brain-bubble.thinking {
+    border-style: dashed;
+    bottom: 360px; /* Offset thinking bubble if results exist */
+  }
+
+  .brain-bubble:nth-child(even) {
+    bottom: 40px;
+    right: 40px;
+  }
+
+  .bubble-header {
+    padding: 8px 12px;
+    background: #F5F5F5;
+    border-bottom: 1px solid #000000;
+    font-size: 9px;
+    font-weight: 700;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .close-btn {
+    background: none;
+    border: none;
+    color: #000000;
+    cursor: pointer;
+    font-size: 14px;
+    line-height: 1;
+    padding: 0;
+  }
+
+  .bubble-content {
+    padding: 15px;
+    font-size: 12px;
+    line-height: 1.6;
+    max-height: 300px;
+    overflow-y: auto;
+    white-space: pre-wrap;
+  }
+
+  .board-footer {
+    padding: 15px;
+    border-top: 1px solid #DDDDDD;
+    background: #FFFFFF;
+  }
+
+  .input-container {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    border-bottom: 1px solid #000000;
+    padding-bottom: 6px;
+  }
+
+  .prefix {
+    font-weight: 700;
+    font-size: 11px;
+    color: #000000;
+  }
+
+  input {
+    flex: 1;
+    border: none;
+    outline: none;
+    font-family: inherit;
+    font-size: 13px;
+    background: transparent;
+  }
+
+  .cursor {
+    display: inline-block;
+    width: 8px;
+    height: 14px;
+    background: #000000;
+    animation: blink 0.8s infinite;
+    vertical-align: middle;
+    margin-left: 2px;
+  }
+
+  @keyframes blink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0; }
+  }
+</style>

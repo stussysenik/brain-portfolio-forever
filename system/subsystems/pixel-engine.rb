@@ -100,7 +100,7 @@ class PixelEngine < Subsystem
   has_one :lua_runtime, file: "src/lib/pixel-engine/lua-runtime.ts" do
     vm          :fengari_web    # Lua 5.3 in browser via fengari-web 0.1.4
     api_exposed [:dt, :self, :ctx]
-    returns     { x: :number, y: :number, vx: :number, vy: :number }
+    returns     ({ x: :number, y: :number, vx: :number, vy: :number })
   end
 
   # ── Shader Pipeline ────────────────────────────────────────────────────
@@ -154,12 +154,12 @@ class PixelEngine < Subsystem
       effect    "5x5 box blur with brightness weighting — soft glow"
     end
 
-    defaults do
-      crt:          0.6
-      chromatic:    1.5
-      bloom:        0.4
+    defaults ({
+      crt:          0.6,
+      chromatic:    1.5,
+      bloom:        0.4,
       holographic:  0.8
-    end
+    })
   end
 
   # ── Lua Scripts ─────────────────────────────────────────────────────────
@@ -242,12 +242,12 @@ class PixelEngine < Subsystem
 
   night_vision_override do
     condition   "controls.isNightVision === true"
-    forces do
-      crt:          1.0    # maximum barrel distortion
-      chromatic:    2.0    # aggressive color fringing
-      bloom:        0.3    # subtle glow
-      holographic:  0.0    # disabled — conflicts with green wash
-    end
+    forces ({
+      crt:          1.0,    # maximum barrel distortion
+      chromatic:    2.0,    # aggressive color fringing
+      bloom:        0.3,    # subtle glow
+      holographic:  0.0     # disabled — conflicts with green wash
+    })
   end
 
   # ── Performance Profiles ────────────────────────────────────────────────

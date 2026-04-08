@@ -78,23 +78,23 @@ store :pages do
 
   # ── Known pages ─────────────────────────────────────────────────────────
 
-  known_pages do
+  known_pages ({
     # page_id       nav_order  nav_visible  archived
-    home:            [0,        false,       false]
-    process:         [1,        true,        false]
-    academia:        [2,        true,        false]     # label: "Re:mix"
-    cv:              [3,        true,        false]
-    likes:           [4,        true,        false]
-    terminal:        [5,        true,        false]
-    talks:           [6,        true,        false]
-    gifts:           [7,        true,        false]
-    blog:            [8,        true,        false]
-    works:           [9,        true,        false]
-    labs:            [10,       true,        false]
-    gallery:         [11,       true,        true]      # archived
-    minor:           [12,       true,        true]      # archived
+    home:            [0,        false,       false],
+    process:         [1,        true,        false],
+    academia:        [2,        true,        false],     # label: "Re:mix"
+    cv:              [3,        true,        false],
+    likes:           [4,        true,        false],
+    terminal:        [5,        true,        false],
+    talks:           [6,        true,        false],
+    gifts:           [7,        true,        false],
+    blog:            [8,        true,        false],
+    works:           [9,        true,        false],
+    labs:            [10,       true,        false],
+    gallery:         [11,       true,        true],      # archived
+    minor:           [12,       true,        true],      # archived
     os:              [13,       false,       false]
-  end
+  })
 
   # ── Queries ─────────────────────────────────────────────────────────────
 

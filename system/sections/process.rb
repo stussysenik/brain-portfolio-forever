@@ -21,7 +21,7 @@ meta do
                admin:     "src/lib/admin/ProcessAdmin.svelte"
 end
 
-class Process < Section
+class ProcessSection < Section
   section_type :process
 
   singleton true

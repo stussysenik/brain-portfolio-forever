@@ -34,21 +34,47 @@ end
 class AdminLayout
   component  "src/lib/admin/AdminShell.svelte"
 
+  # ── Admin Design Primitives ─────────────────────────────────────────────
+  # Standardized components for the admin UI. High density, mono fonts,
+  # 2px border radius. Every control supports Reset-to-Defaults.
+
+  primitives do
+    component :AdminChipGroup, semantics: "Categorized selection dots / chips"
+    component :AdminToggle,    semantics: "Binary state switch with micro-interactions"
+    component :AdminSlider,    semantics: "Precision numeric range with scrubbable input"
+    component :ChangeBadge,    semantics: "Field-level oldValue → newValue indicator"
+    component :HistoryPopover, semantics: "Deep audit trail for specific fields"
+    component :ResetButton,    semantics: "↺ dashed button; visible only when diffing from DEFAULTS"
+  end
+
   # ── Structure ───────────────────────────────────────────────────────────
-  # The admin shell is a fixed-position layout with a sidebar, top bar,
-  # main panel, and two drawers (preview + settings).
+  # The admin shell is a 3-pane responsive grid: Sidebar, Builder, Preview.
 
   structure do
     page_sidebar      file: "src/lib/admin/PageSidebar.svelte",
-                      description: "left nav — page list"
-    page_bar          file: "src/lib/admin/PageBar.svelte",
-                      description: "top tabs — keyboard 1-9, arrows"
+                      description: "left nav — Home card pinned at top"
     page_panel        file: "src/lib/admin/PagePanel.svelte",
-                      description: "main content — section editors"
+                      description: "main workspace — section editor rollout"
     preview_drawer    file: "src/lib/admin/PreviewDrawer.svelte",
-                      description: "right preview panel"
-    settings_drawer   file: "src/lib/admin/SettingsDrawer.svelte",
-                      description: "UI settings"
+                      description: "right iframe — pro-level orientation toggles"
+  end
+
+  # ── Detailed Logic ─────────────────────────────────────────────────────
+
+  logic :orientation_logic do
+    description  "Pro-level dimension swapping (390px, 768px, 1440px)"
+    behavior     "iframe scale-to-fit with dashed viewport border"
+  end
+
+  logic :change_tracking do
+    description  "Wire admin_history into all mutations"
+    tracking     [:old_value, :new_value, :timestamp]
+    ui_trigger   :ChangeBadge
+  end
+
+  logic :reset_to_defaults do
+    description  "Compare Convex state against siteConfig.DEFAULTS"
+    ui_trigger   :ResetButton
   end
 
   # ── Bookmark Tabs ───────────────────────────────────────────────────────
@@ -120,24 +146,37 @@ class AdminLayout
   # is intentional: admin UI prioritizes density and predictability
   # over responsive beauty.
 
+  # ── Admin Design Tokens (Glyph Light Spec) ───────────────────────────────
+  # Inspired by iA Writer, Things, and Heron Preston.
+  # Ruby is the MOAT: Design tokens are architectural constants.
+
   admin_tokens do
-    # Colors
-    blue             "#2563EB"       # primary admin accent
-    green            "#44D62C"       # success / enabled states
+    # Colors (Light Spec)
+    canvas           "#FFFFFF"
+    surface          "#F7F7F7"
+    surface_alt      "#EBEBEB"
+    accent           "#39FF14"       # Electric Green
+    text_primary     "#1A1A1A"
+    text_secondary   "#6B6B6B"
+    text_tertiary    "#B0B0B0"
+    border           "#E0E0E0"
 
-    # Layout dimensions
-    sidebar_width    "220px"
-    topbar_height    "44px"
+    # Spacing (4pt Grid)
+    xs               "4px"
+    sm               "8px"
+    md               "12px"
+    lg               "16px"
+    xl               "24px"
+    xxl              "32px"
 
-    # Touch targets
-    touch_min        "44px"          # WCAG minimum touch target
-    touch_compact    "28px"          # compact mode (desktop only)
-
-    # Transitions
-    transition       "120ms ease"    # fast admin transitions
-    transition_slow  "240ms ease"    # drawer open/close
+    # Radius
+    radius_sm        "6px"
+    radius_md        "10px"
+    radius_lg        "14px"
+    radius_xl        "20px"
 
     # Typography
-    text_base        "13px"          # admin uses fixed px, not fluid
+    font_mono        "JetBrains Mono, SF Mono, monospace"
+    text_base        "13px"
   end
 end

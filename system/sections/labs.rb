@@ -223,8 +223,9 @@ class Labs < Section
     status_badge do
       renders  :per_card
       values   [:stable, :beta, :experimental, :archived]
-      colors   { stable: "var(--color-success)", beta: "var(--color-warning)",
-                 experimental: "var(--color-accent)", archived: "var(--color-muted)" }
+      colors   ({ stable: "var(--color-success)", beta: "var(--color-warning)",
+                  experimental: "var(--color-accent)", archived: "var(--color-muted)" })
+
     end
 
     memory_guard do
