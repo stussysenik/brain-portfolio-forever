@@ -1,5 +1,5 @@
 # ─── system/builder.rb ────────────────────────────────────────────────────────
-# Builder engine for the portfolio-system DSL.
+# Builder engine for the brain-portfolio-forever DSL.
 # Generates TypeScript, Convex, and Svelte artifacts from the DSL.
 # ─────────────────────────────────────────────────────────────────────────────
 

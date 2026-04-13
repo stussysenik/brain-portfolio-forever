@@ -1,5 +1,5 @@
 # ─── system/audit.rb ─────────────────────────────────────────────────────────
-# Audit engine for the portfolio-system DSL.
+# Audit engine for the brain-portfolio-forever DSL.
 # Verifies data integrity, relationships, and "Signatures".
 # ─────────────────────────────────────────────────────────────────────────────
 

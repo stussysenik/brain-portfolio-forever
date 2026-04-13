@@ -1,4 +1,4 @@
-# portfolio-system
+# brain-portfolio-forever
 
 > The queryable brain of [portfolio-forever](https://github.com/stussysenik/portfolio-forever).
 > A multi-file Ruby DSL that agents and humans can traverse, query, and chat with.

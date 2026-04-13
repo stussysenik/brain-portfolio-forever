@@ -1,8 +1,8 @@
-# Project Context — portfolio-system
+# Project Context — brain-portfolio-forever
 
 ## Purpose
 
-`portfolio-system` is the **queryable semantic map** of
+`brain-portfolio-forever` is the **queryable semantic map** of
 [portfolio-forever](https://github.com/stussysenik/portfolio-forever), the
 live site at stussysenik.com. It is written as a multi-file Ruby DSL that
 agents and humans can traverse, query, and chat with — not a runtime, not a

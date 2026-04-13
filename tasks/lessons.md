@@ -1,4 +1,4 @@
-# Lessons — portfolio-system
+# Lessons — brain-portfolio-forever
 
 > Running log of lessons learned so the same mistake does not recur. Per the
 > global CLAUDE.md convention, update after any correction or notable session.

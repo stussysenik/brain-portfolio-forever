@@ -90,7 +90,7 @@ class ProgressiveRepl < Subsystem
     end
 
     pillar :the_brain_becomes_the_ui do
-      thesis     "portfolio-system is already a queryable brain. Stop projecting it through 15 section templates."
+      thesis     "brain-portfolio-forever is already a queryable brain. Stop projecting it through 15 section templates."
       claim      "The DSL files in system/*.rb ARE the interface — the REPL just makes them pronounceable."
       evidence   "`q 'what depends on mux'` already works in system/repl.rb; this subsystem ships that to visitors."
       metric     "Percentage of visitor intents answerable without a section page — target 70% by M4."

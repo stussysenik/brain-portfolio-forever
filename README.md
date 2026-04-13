@@ -1,4 +1,4 @@
-# portfolio-system
+# brain-portfolio-forever
 
 > The queryable brain of [portfolio-forever](https://github.com/stussysenik/portfolio-forever).
 >
@@ -29,7 +29,7 @@
 
 ## What this repo is
 
-`portfolio-system` is a **machine-queryable specification** for the live
+`brain-portfolio-forever` is a **machine-queryable specification** for the live
 portfolio site at [stussysenik.com](https://stussysenik.com). The specification
 is written as a small Ruby DSL split across many files — each file owns one
 concept (a section, a store, a subsystem, a design token layer, or a
@@ -71,7 +71,7 @@ OPCODE** that surfaces some of the DSL as a 3-pane mission-control interface.
 ## Relationship to portfolio-forever
 
 ```
-  portfolio-system  (this repo)           portfolio-forever  (sister repo)
+  brain-portfolio-forever (this repo)     portfolio-forever  (sister repo)
   ─────────────────────────────           ─────────────────────────────────
   The map                                 The territory
   Narrative / semantics                   SvelteKit 5 + Convex + Vercel

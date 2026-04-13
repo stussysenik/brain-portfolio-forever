@@ -1,5 +1,5 @@
 # ─── system/kernel.rb ────────────────────────────────────────────────────────
-# The core execution engine for the portfolio-system DSL.
+# The core execution engine for the brain-portfolio-forever DSL.
 # This file makes the .rb files in this directory "live" and queryable.
 # ─────────────────────────────────────────────────────────────────────────────
 require 'json'

@@ -1,6 +1,6 @@
 #!/usr/bin/env ruby
 # ─── system/repl.rb ──────────────────────────────────────────────────────────
-# REPL for the portfolio-system.
+# REPL for brain-portfolio-forever.
 # Usage: ruby system/repl.rb
 # ─────────────────────────────────────────────────────────────────────────────
 

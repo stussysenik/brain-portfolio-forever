@@ -317,7 +317,7 @@ module Studio
       prerequisite :ruby,        version: ">= 3.0"
       prerequisite :nim_api_key, location: ".env.local", var: "NIM_API_KEY"
       install do
-        step 1, "clone portfolio-system"
+        step 1, "clone brain-portfolio-forever"
         step 2, "echo 'NIM_API_KEY=...' >> .env.local"
         step 3, "ruby system/studio.rb"
       end
@@ -331,7 +331,7 @@ module Studio
       prerequisite :anthropic_api_key, location: ".env.local", var: "ANTHROPIC_API_KEY"
 
       install do
-        step 1, "cd portfolio-system"
+        step 1, "cd brain-portfolio-forever"
         step 2, "echo 'ANTHROPIC_API_KEY=sk-ant-...' >> .env.local"
         step 3, "npm install"
         step 4, "npm run dev"
