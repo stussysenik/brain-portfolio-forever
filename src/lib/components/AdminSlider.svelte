@@ -65,13 +65,24 @@
 
   /* Thumb */
   input[type=range]::-webkit-slider-thumb {
-    height: 10px;
-    width: 10px;
+    height: 18px;
+    width: 18px;
     background: #000000;
     cursor: pointer;
     -webkit-appearance: none;
-    margin-top: -4.5px;
+    margin-top: -8.5px;
     border-radius: 0;
+  }
+
+  @media (max-width: 768px) {
+    input[type=range]::-webkit-slider-thumb {
+      height: 24px;
+      width: 24px;
+      margin-top: -11.5px;
+    }
+    .slider-wrapper {
+      padding: 16px 12px;
+    }
   }
 
   input[type=range]:focus::-webkit-slider-runnable-track {

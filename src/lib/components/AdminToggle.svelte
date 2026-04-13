@@ -40,22 +40,45 @@
     height: 14px;
     margin-top: 2px;
     flex-shrink: 0;
+  .checkbox {
+    position: relative;
+    width: 18px;
+    height: 18px;
+    margin-top: 2px;
+    flex-shrink: 0;
+  }
+
+  @media (max-width: 768px) {
+    .checkbox {
+      width: 24px;
+      height: 24px;
+    }
+    .checkmark {
+      width: 24px !important;
+      height: 24px !important;
+    }
+    .checkmark:after {
+      left: 8px !important;
+      top: 3px !important;
+      width: 5px !important;
+      height: 11px !important;
+    }
+    .label-text {
+      font-size: 14px;
+    }
+    .toggle-wrapper {
+      padding: 16px 12px;
+    }
   }
 
   input {
-    position: absolute;
-    opacity: 0;
-    cursor: pointer;
-    height: 0;
-    width: 0;
-  }
-
+  ...
   .checkmark {
     position: absolute;
     top: 0;
     left: 0;
-    height: 14px;
-    width: 14px;
+    height: 18px;
+    width: 18px;
     border: 1px solid var(--text-secondary);
     background-color: transparent;
   }
@@ -69,14 +92,15 @@
     content: "";
     position: absolute;
     display: none;
-    left: 4px;
-    top: 1px;
-    width: 3px;
-    height: 7px;
+    left: 6px;
+    top: 2px;
+    width: 4px;
+    height: 9px;
     border: solid white;
     border-width: 0 1px 1px 0;
     transform: rotate(45deg);
   }
+
 
   input:checked ~ .checkmark:after {
     display: block;

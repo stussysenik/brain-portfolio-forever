@@ -115,8 +115,9 @@ system :portfolio_forever do
   # ─── Systems ───────────────────────────────────────────────────────────────
 
   subsystems do
-    pixel_engine  "subsystems/pixel-engine.rb",  semantics: "WebGL + Lua particle system behind sections"
-    keyboard      "subsystems/keyboard.rb",      semantics: "Vim-style keyboard navigation"
+    pixel_engine     "subsystems/pixel-engine.rb",     semantics: "WebGL + Lua particle system behind sections"
+    keyboard         "subsystems/keyboard.rb",         semantics: "Vim-style keyboard navigation"
+    progressive_repl "subsystems/progressive-repl.rb", semantics: "Text REPL frontend to the Brain — questions unlock procedurally-generated shops", status: :proposed
   end
 
   # ─── Visual Language ───────────────────────────────────────────────────────
@@ -137,5 +138,6 @@ system :portfolio_forever do
     identity      "graphs/identity.rb",      semantics: "4 facets of programmable identity"
     media         "graphs/media.rb",         semantics: "Preview pipeline, focal points, Mux, images"
     controls      "graphs/controls.rb",      semantics: "Depth, theme matrix, physics, embellishments"
+    studio        "graphs/studio.rb",        semantics: "Multi-role team productivity surface over the Brain — 4 roles, self-learning corpus, zero infra"
   end
 end

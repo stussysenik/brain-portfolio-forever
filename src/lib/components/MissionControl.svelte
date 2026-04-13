@@ -15,6 +15,13 @@
   let activeNodes = $state([]);
   let viewMode = $state('builder'); // 'builder', 'preview', or 'scratchup'
   let orientation = $state('desktop'); // 'desktop' or 'mobile'
+  let showSidebar = $state(false);
+  let showTelemetry = $state(false);
+
+  let selectedPaletteId = $state<string | null>(null);
+  let draggingNodeIndex = $state<number | null>(null);
+  let lastTouchX = 0;
+  let lastTouchY = 0;
 
   const tokens = {
     canvas: "#FFFFFF",
@@ -52,7 +59,61 @@
     }
   };
 
-  // Drag and Drop Handlers
+  // Node Dragging Logic (In Workspace)
+  const handleNodeStart = (e: MouseEvent | TouchEvent, index: number) => {
+    draggingNodeIndex = index;
+    if ('touches' in e) {
+      lastTouchX = e.touches[0].clientX;
+      lastTouchY = e.touches[0].clientY;
+    }
+  };
+
+  const handleGlobalMove = (e: MouseEvent | TouchEvent) => {
+    if (draggingNodeIndex !== null) {
+      const node = activeNodes[draggingNodeIndex];
+      if ('movementX' in e) {
+        node.x += e.movementX;
+        node.y += e.movementY;
+      } else if ('touches' in e) {
+        const touch = e.touches[0];
+        node.x += touch.clientX - lastTouchX;
+        node.y += touch.clientY - lastTouchY;
+        lastTouchX = touch.clientX;
+        lastTouchY = touch.clientY;
+      }
+    }
+  };
+
+  const handleGlobalEnd = () => {
+    draggingNodeIndex = null;
+  };
+
+  // Palette Interaction Logic
+  const handlePaletteItemClick = (id: string) => {
+    if (window.innerWidth <= 768) {
+      selectedPaletteId = selectedPaletteId === id ? null : id;
+      showSidebar = false;
+    }
+  };
+
+  const handleWorkspaceClick = (e: MouseEvent | TouchEvent) => {
+    if (selectedPaletteId && workspace) {
+      const rect = workspace.getBoundingClientRect();
+      const clientX = 'touches' in e ? e.touches[0].clientX : e.clientX;
+      const clientY = 'touches' in e ? e.touches[0].clientY : e.clientY;
+      
+      const x = clientX - rect.left;
+      const y = clientY - rect.top;
+      
+      const section = $metadata[selectedPaletteId];
+      if (section) {
+        activeNodes = [...activeNodes, { ...section, x, y, id: `${selectedPaletteId}_${Date.now()}` }];
+      }
+      selectedPaletteId = null;
+    }
+  };
+
+  // Legacy Drag and Drop (Desktop)
   const handleDragStart = (e: DragEvent, sectionId: string) => {
     e.dataTransfer?.setData('text/plain', sectionId);
   };
@@ -60,10 +121,10 @@
   const handleDrop = (e: DragEvent) => {
     e.preventDefault();
     const sectionId = e.dataTransfer?.getData('text/plain');
-    if (sectionId && !activeNodes.find(n => n.id === sectionId)) {
+    if (sectionId) {
       const section = $metadata[sectionId];
       if (section) {
-        activeNodes = [...activeNodes, { ...section, x: e.offsetX, y: e.offsetY }];
+        activeNodes = [...activeNodes, { ...section, x: e.offsetX, y: e.offsetY, id: `${sectionId}_${Date.now()}` }];
       }
     }
   };
@@ -77,6 +138,13 @@
   };
 </script>
 
+<svelte:window 
+  onmousemove={handleGlobalMove}
+  onmouseup={handleGlobalEnd}
+  ontouchmove={handleGlobalMove}
+  ontouchend={handleGlobalEnd}
+/>
+
 <main class="surgical-root" style="
   --canvas: {tokens.canvas};
   --surface: {tokens.surface};
@@ -86,9 +154,20 @@
   --border: {tokens.border};
   --radius: {tokens.radius};
 ">
+  <!-- ── Mobile Selection Indicator ── -->
+  {#if selectedPaletteId}
+    <div class="selection-indicator" transition:fade>
+      <span>SELECTING: {selectedPaletteId.toUpperCase()} // TAP_WORKSPACE_TO_PLACE</span>
+      <button class="cancel-btn" onclick={() => selectedPaletteId = null}>CANCEL</button>
+    </div>
+  {/if}
+
   <!-- ── Left Pane: SIDEBAR ────────────────────────────────────────── -->
-  <aside class="pane sidebar">
-    <div class="pane-header">SESSION_LOG // {history.length}</div>
+  <aside class="pane sidebar" class:mobile-visible={showSidebar}>
+    <div class="pane-header">
+      <span>SESSION_LOG // {history.length}</span>
+      <button class="mobile-close" onclick={() => showSidebar = false}>×</button>
+    </div>
     <div class="scroller history-list">
       {#each history as item}
         <button class="history-item" onclick={() => brainResponse.set(item.response)}>
@@ -106,8 +185,10 @@
       {#each Object.keys($metadata) as id}
         <div 
           class="palette-item" 
+          class:selected={selectedPaletteId === id}
           draggable="true" 
           ondragstart={(e) => handleDragStart(e, id)}
+          onclick={() => handlePaletteItemClick(id)}
         >
           <div class="id">{id.toUpperCase()}</div>
           <div class="type">{$metadata[id].type}</div>
@@ -119,13 +200,14 @@
   <!-- ── Center Pane: BUILDER ──────────────────────────────────────── -->
   <section class="pane builder">
     <header class="builder-header">
+      <button class="mobile-toggle" onclick={() => showSidebar = !showSidebar}>MENU</button>
       <div class="identity">GLYPH // OPCODE // v1.0.5</div>
       <div class="view-controls">
         <button class="mode-btn" class:active={viewMode === 'builder'} onclick={() => viewMode = 'builder'}>BUILDER</button>
         <button class="mode-btn" class:active={viewMode === 'scratchup'} onclick={() => viewMode = 'scratchup'}>SCRATCHUP</button>
         <button class="mode-btn" class:active={viewMode === 'preview'} onclick={() => viewMode = 'preview'}>PREVIEW</button>
       </div>
-      <div class="status-indicator">+ CONNECTED</div>
+      <button class="mobile-toggle" onclick={() => showTelemetry = !showTelemetry}>SYS</button>
     </header>
 
     <div 
@@ -134,6 +216,7 @@
       onreset={() => activeNodes = []}
       ondrop={handleDrop}
       ondragover={handleDragOver}
+      onclick={handleWorkspaceClick}
     >
       {#if viewMode === 'scratchup'}
         <ScratchupBoard />
@@ -144,15 +227,19 @@
       {:else}
         {#if activeNodes.length === 0}
           <div class="workspace-empty">
-            <div class="instructions">DRAG_MODULES_HERE_TO_ASSEMBLE</div>
+            <div class="instructions">DRAG_OR_TAP_MODULES_TO_ASSEMBLE</div>
           </div>
         {/if}
 
-        {#each activeNodes as node}
-          <div class="node-module" style="left: {node.x}px; top: {node.y}px;">
-            <div class="node-header">
+        {#each activeNodes as node, index}
+          <div class="node-module" style="left: {node.x}px; top: {node.y}px; z-index: {draggingNodeIndex === index ? 1000 : 1};">
+            <div 
+              class="node-header"
+              onmousedown={(e) => handleNodeStart(e, index)}
+              ontouchstart={(e) => handleNodeStart(e, index)}
+            >
               <span>{node.id.toUpperCase()}</span>
-              <button class="close-btn" onclick={() => removeNode(node.id)}>×</button>
+              <button class="close-btn" onclick={(e) => { e.stopPropagation(); removeNode(node.id); }}>×</button>
             </div>
             <div class="node-body">
               <div class="meta-row"><span class="label">TYPE:</span> {node.type}</div>
@@ -197,8 +284,11 @@
   </section>
 
   <!-- ── Right Pane: TELEMETRY ─────────────────────────────────────── -->
-  <aside class="pane telemetry">
-    <div class="pane-header">SYSTEM_METADATA //</div>
+  <aside class="pane telemetry" class:mobile-visible={showTelemetry}>
+    <div class="pane-header">
+      <span>SYSTEM_METADATA //</span>
+      <button class="mobile-close" onclick={() => showTelemetry = false}>×</button>
+    </div>
     <AdminChipGroup 
       label="ACTIVE_SECTIONS" 
       items={Object.keys($metadata)} 
@@ -499,7 +589,7 @@
     right: 20px;
     width: 360px;
     display: flex;
-    flex-direction: column;
+    flex-direction: column-reverse;
     gap: 15px;
     max-height: calc(100% - 40px);
     overflow-y: auto;
@@ -583,12 +673,138 @@
 
   /* ── Responsive ── */
   @media (max-width: 1024px) {
-    .telemetry { display: none; }
+    .telemetry { 
+      display: none; 
+      position: absolute;
+      right: 0;
+      top: 0;
+      z-index: 1001;
+      box-shadow: -5px 0 15px rgba(0,0,0,0.1);
+    }
+    .telemetry.mobile-visible { display: flex; }
   }
 
   @media (max-width: 768px) {
-    .sidebar { display: none; }
+    .sidebar { 
+      display: none; 
+      position: absolute;
+      left: 0;
+      top: 0;
+      z-index: 1001;
+      box-shadow: 5px 0 15px rgba(0,0,0,0.1);
+    }
+    .sidebar.mobile-visible { display: flex; }
+    
     .surgical-root { font-size: 14px; }
     input { font-size: 16px; }
+
+    .brain-responses-container {
+      left: 10px;
+      right: 10px;
+      width: auto;
+      bottom: 10px;
+    }
+
+    .mobile-toggle {
+      display: block;
+      background: #000;
+      color: #fff;
+      border: none;
+      padding: 4px 8px;
+      font-size: 9px;
+      font-family: inherit;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .mobile-close {
+      display: block;
+      background: none;
+      border: none;
+      font-size: 18px;
+      cursor: pointer;
+      padding: 0;
+      line-height: 1;
+    }
+
+    .builder-header {
+      padding: 8px;
+    }
+
+    .identity { font-size: 10px; }
+    
+    .view-controls {
+      gap: 0;
+    }
+    
+    .mode-btn {
+      padding: 4px 6px;
+      font-size: 8px;
+    }
+  }
+
+  .selection-indicator {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: #000;
+    color: #fff;
+    padding: 15px;
+    font-size: 10px;
+    font-weight: 700;
+    z-index: 2000;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    letter-spacing: 0.05em;
+  }
+
+  .cancel-btn {
+    background: #fff;
+    color: #000;
+    border: none;
+    padding: 6px 10px;
+    font-family: inherit;
+    font-size: 9px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .palette-item.selected {
+    background: #000 !important;
+    color: #fff !important;
+  }
+
+  .palette-item.selected .type {
+    color: #aaa;
+  }
+
+  .node-module {
+    position: absolute;
+    width: 180px;
+    background: #FFFFFF;
+    border: 1px solid #000000;
+    box-shadow: 4px 4px 0px rgba(0,0,0,0.1);
+    touch-action: none;
+  }
+
+  .node-header {
+    padding: 10px 8px;
+    background: #000000;
+    color: #FFFFFF;
+    font-weight: 700;
+    font-size: 9px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    cursor: move;
+    user-select: none;
+  }
+
+  .pane-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
   }
 </style>

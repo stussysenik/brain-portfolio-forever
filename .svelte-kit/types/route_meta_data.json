@@ -2,5 +2,11 @@
 	"/": [],
 	"/login": [
 		"src/routes/login/+page.server.ts"
+	],
+	"/studio": [
+		"src/routes/studio/+page.server.ts"
+	],
+	"/studio/api": [
+		"src/routes/studio/api/+server.ts"
 	]
 }

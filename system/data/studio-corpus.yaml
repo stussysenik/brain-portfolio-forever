@@ -1,0 +1,52 @@
+# ─── system/data/studio-corpus.yaml ────────────────────────────────────────
+#
+# Studio corpus. Canonical institutional memory for the design studio.
+# Written by: `teach "..."` in either `ruby system/studio.rb` or /studio on web.
+# Read by:    both surfaces on every question, prepended to the user prompt.
+#
+# One decision per list item. Every entry should cite at least one file path.
+# Append-friendly — new entries go at the BOTTOM of `decisions:`.
+#
+# Format:
+#   - ts:    ISO-8601 UTC timestamp
+#     role:  ix | pd | ind | edx
+#     text:  one-line decision, grounded in a DSL file
+#     cites: list of file paths (e.g., ["design/layout.rb"])
+#
+# ─────────────────────────────────────────────────────────────────────────
+
+decisions:
+  - ts: 2026-04-13T00:00:00.000Z
+    role: edx
+    text: Studio ships two surfaces — ruby system/studio.rb (desktop) and /studio (mobile). Both read the same YAML corpus.
+    cites:
+      - system/graphs/studio.rb
+      - system/studio.rb
+      - src/routes/studio/+page.svelte
+  - ts: 2026-04-13T00:00:00.000Z
+    role: edx
+    text: Role masks (ix/pd/ind/edx) prepend to the user prompt only. kernel.rb (Ruby NIM) and src/routes/studio/api/+server.ts (Anthropic) stay canonical as system prompts.
+    cites:
+      - system/kernel.rb
+      - src/routes/studio/api/+server.ts
+  - ts: 2026-04-13T00:00:00.000Z
+    role: edx
+    text: Corpus tail (last 40 decisions) injects into every query as [CORPUS CONTEXT]. This file IS the self-learning loop.
+    cites:
+      - system/graphs/studio.rb
+  - ts: 2026-04-13T00:00:00.000Z
+    role: pd
+    text: Studio UI is iA-Writer-calm — paper-white bg, deep-ink fg, serif body, mono metadata, measure-locked 65ch.
+    cites:
+      - src/routes/studio/+page.svelte
+      - design/typography.rb
+  - ts: 2026-04-13T00:00:00.000Z
+    role: ind
+    text: Mobile input is fixed to bottom with safe-area-inset. Uses 100svh not 100vh to avoid keyboard jump on iOS.
+    cites:
+      - src/routes/studio/+page.svelte
+  - ts: '2026-04-13T14:30:44.087Z'
+    role: edx
+    text: smoke test — /studio/api is live via SvelteKit +server.ts
+    cites:
+      - src/routes/studio/api/+server.ts
